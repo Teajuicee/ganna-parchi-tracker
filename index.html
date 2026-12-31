@@ -36,6 +36,10 @@ h1{font-size:clamp(30px,6vw,46px);font-weight:800}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;font-size:14px}
 .hrow label{display:flex;gap:8px;align-items:center}
 .hrow input{width:auto;background:rgba(255,255,255,.12);color:inherit;border-color:rgba(255,255,255,.35)}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.form>label{min-width:0;overflow:hidden}
+.prev{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.prev img{width:96px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}.prev.big img{width:100%}
 input,select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%;min-height:44px}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--leaf);color:#fff}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -149,17 +153,18 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10
             <button class="ghost" id="voiceBtn" type="button" hidden>Speak details</button>
             <input type="file" id="photo" accept="image/*" hidden>
           </div>
+          <div class="prev" id="prev" hidden><img id="prevImg" alt="Parchi photo — tap to enlarge"><p class="note" style="margin:0">Tap the photo to enlarge it and type anything the reader missed.</p></div>
           <form class="form" id="form">
             <label>Date<input id="fDate" type="date" required></label>
-            <label>Parchi no.<input id="fNo" inputmode="numeric" required placeholder="14900192"></label>
+            <label>Parchi no.<input id="fNo" inputmode="numeric" required placeholder="e.g. 14900192"></label>
             <label>Name<select id="fMem"></select></label>
-            <label>Net wt (qtl)<input id="fWt" type="number" step="0.01" inputmode="decimal" required placeholder="20.94"></label>
+            <label>Net wt (qtl)<input id="fWt" type="number" step="0.01" inputmode="decimal" required placeholder="e.g. 20.94"></label>
             <label>Payment<select id="fSt"><option value="pending">Pending</option><option value="credited">Credited</option></select></label>
             <label>Given to (optional)<input id="fGiven" placeholder="e.g. Ramesh"></label>
             <div class="full" style="display:flex;gap:8px"><button type="submit" style="flex:1" id="saveBtn">Save parchi</button><button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button></div>
           </form>
           <div class="msg" id="msg" role="status"></div>
-          <p class="note">Photo reading happens on the phone itself; the first time it downloads its reader (needs internet once). Always check the filled form before saving.</p>
+          <p class="note">Photo reading happens on the phone itself (first time needs internet). For best results: parchi flat, in shade with no shadow across it, filling the screen. Always check the form before saving.</p>
         </div>
         <div class="card" style="margin-top:14px">
           <h2>Bank check</h2>
@@ -350,22 +355,50 @@ $("lform").addEventListener("submit",e=>{e.preventDefault();
   S.pays.push({id:uid(),...d,added:Date.now()});if(save()){lsay(`Saved ${inr(d.amount)} to ${d.name}.`);$("lAmt").value="";$("lNote").value=""}render()});
 
 // ---------- photo reading (on-device OCR) ----------
-function matchMember(t){t=String(t||"");for(const k in HI)if(t.includes(k))return HI[k];const l=t.toLowerCase();return MEMBERS.find(m=>l.includes(m.toLowerCase()))||""}
-function loadOCR(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
-function parseSlip(t){const r={};const T=t.replace(/[|]/g,"1");
-  let m=T.match(/Purch\w*\s*N[o0]\W*([\d\s]{6,12})/i)||T.match(/\b(\d{8})\b/);if(m)r.no=m[1].replace(/\s/g,"");
-  m=T.match(/Gross\s*D\w*\W*(\d{1,2})\s*[-\/.]\s*([A-Za-z]{3})\s*[-\/.]\s*(\d{4})/i)||T.match(/(\d{1,2})\s*-\s*([A-Za-z]{3})\s*-\s*(\d{4})/);
-  if(m){const mi=MON.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(mi>=0)r.date=`${m[3]}-${String(mi+1).padStart(2,"0")}-${String(m[1]).padStart(2,"0")}`}
-  m=T.match(/Name\W*([A-Za-z ]{3,30})/i);r.member=matchMember(m?m[1]:T);
-  m=T.match(/Net\s*W\w*\W*(\d{1,3}\s*[.,]\s*\d{1,2})/i);if(m)r.wt=parseFloat(m[1].replace(/\s/g,"").replace(",","."));
+function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function matchMember(t){t=String(t||"");for(const k in HI)if(t.includes(k))return HI[k];
+  const words=t.split(/[^A-Za-z]+/).filter(w=>w.length>=3);let best="",bd=9;
+  for(const w of words)for(const m of MEMBERS){const d=lev(w,m);if(d<bd&&d<=Math.max(1,Math.floor(m.length/3))){bd=d;best=m}}return best}
+const fixD=s=>s.replace(/[Oo]/g,"0").replace(/[Il|!]/g,"1").replace(/[Ss]/g,"5").replace(/B/g,"8");
+function fuzzyMon(s){let best=-1,bd=9;const x=s.replace(/H/g,"N");for(let i=0;i<12;i++){const d=Math.min(lev(s,MON[i]),lev(x,MON[i]));if(d<bd){bd=d;best=i}}return bd<=1?best:-1}
+function parseSlip(t){const r={},L=t.split(/\n/),line=re=>L.find(l=>re.test(l))||"";
+  let l=line(/purch\w*\s*n/i),m=l.match(/[:;]\s*([0-9OoIl|SB ]{6,12})/)||l.match(/([0-9OoIlSB]{7,10})/);
+  if(m){const n=fixD(m[1]).replace(/\D/g,"");if(n.length>=6)r.no=n}
+  if(!r.no){m=t.match(/\b(\d{8})\b/);if(m)r.no=m[1]}
+  for(const re of [/gross\s*d/i,/d[ae]te/i]){l=line(re);m=l.match(/([0-9OoIl]{1,2})\s*[-–—.\/ ]\s*([A-Za-z]{3})\s*[-–—.\/ ]\s*([0-9OoIlSB]{2,4})/);
+    if(m){const mi=fuzzyMon(m[2]);let y=fixD(m[3]);if(!/^20\d\d$/.test(y))y=String(new Date().getFullYear());if(mi>=0){r.date=`${y}-${String(mi+1).padStart(2,"0")}-${fixD(m[1]).padStart(2,"0")}`;break}}}
+  l=line(/n[a4]me/i);r.member=matchMember(l.split(/n[a4]me/i)[1]||l);
+  l=line(/net\s*w/i)||line(/^\W*net/i);m=l.match(/(\d{1,3})\s*[.,:\- ]\s*(\d{2})/);if(m){const w=parseFloat(m[1]+"."+m[2]);if(w>0&&w<200)r.wt=w}
   return r}
+function loadOCR(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+// Clean the photo: green channel (thermal ink is purple), remove shadows by dividing by a blurred copy, stretch contrast, enlarge.
+async function prep(file,mode){const img=await createImageBitmap(file);const sc=Math.min(2,2400/Math.max(img.width,img.height));
+  const W=Math.round(img.width*sc),H=Math.round(img.height*sc);
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),p=d.data;let bg=null;
+  if(mode==="flat"){const sw=Math.max(8,Math.round(W/40)),sh=Math.max(8,Math.round(H/40));const b=document.createElement("canvas");b.width=sw;b.height=sh;const bx=b.getContext("2d");bx.drawImage(img,0,0,sw,sh);
+    const u=document.createElement("canvas");u.width=W;u.height=H;const ux=u.getContext("2d",{willReadFrequently:true});ux.imageSmoothingQuality="high";ux.drawImage(b,0,0,W,H);bg=ux.getImageData(0,0,W,H).data}
+  const g=new Uint8ClampedArray(W*H),hist=new Uint32Array(256);
+  for(let i=0,j=0;i<p.length;i+=4,j++){let v=p[i+1];if(bg)v=Math.min(255,v/(bg[i+1]+1)*235);g[j]=v;hist[v|0]++}
+  let lo=0,hi=255,acc=0,n=W*H*.01;for(;lo<255&&(acc+=hist[lo])<n;lo++);acc=0;for(;hi>0&&(acc+=hist[hi])<n;hi--);const k=255/Math.max(1,hi-lo);
+  for(let i=0,j=0;i<p.length;i+=4,j++){const v=Math.max(0,Math.min(255,(g[j]-lo)*k));p[i]=p[i+1]=p[i+2]=v}
+  x.putImageData(d,0,0);return c}
+let ocrWorker=null,pass=1;
 $("photoBtn").addEventListener("click",()=>$("photo").click());
+$("prevImg").addEventListener("click",()=>$("prev").classList.toggle("big"));
 $("photo").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{say("Loading photo reader…");await loadOCR();say("Reading parchi… 0%");
-    const {data}=await Tesseract.recognize(f,"eng",{logger:m=>{if(m.status==="recognizing text")say("Reading parchi… "+Math.round(m.progress*100)+"%")}});
-    const r=parseSlip(data.text||"");fill(r);
+  try{const u=$("prevImg").src;if(u.startsWith("blob:"))URL.revokeObjectURL(u)}catch(x){}
+  $("prevImg").src=URL.createObjectURL(f);$("prev").hidden=false;$("prev").classList.remove("big");
+  try{say("Loading photo reader…");await loadOCR();
+    if(!ocrWorker){ocrWorker=await Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")say(`Reading parchi (${pass}/2)… `+Math.round(m.progress*100)+"%")}});await ocrWorker.setParameters({tessedit_pageseg_mode:"6"})}
+    const r={};pass=1;
+    for(const mode of ["flat","plain"]){const c=await prep(f,mode);const {data}=await ocrWorker.recognize(c);const q=parseSlip(data.text||"");
+      for(const k of ["date","no","member","wt"])if(!r[k]&&q[k])r[k]=q[k];
+      if(r.date&&r.no&&r.member&&r.wt)break;pass++}
+    fill(r);
     const miss=[!r.date&&"date",!r.no&&"parchi no.",!r.member&&"name",!r.wt&&"net wt"].filter(Boolean);
-    say(miss.length?`Filled what I could read. Please check and fill: ${miss.join(", ")}.`:`Filled: ${r.no} · ${r.member} · ${r.wt} qtl. Check and press Save.`,miss.length>0)}
+    if(!r.no)$("fNo").value="";if(!r.wt)$("fWt").value="";
+    say(miss.length===4?"Couldn't read this photo — please type the details (see the photo above).":miss.length?`Read ${[r.no&&"parchi no.",r.member&&"name",r.date&&"date",r.wt&&"net wt"].filter(Boolean).join(", ")}. Please fill: ${miss.join(", ")} — and check the rest.`:`Read: ${r.no} · ${r.member} · ${r.wt} qtl · ${fmtD(r.date)}. Check against the photo, then Save.`,miss.length>0)}
   catch(x){say("Couldn't read the photo (needs internet the first time). Please type it in.",1)}});
 
 // ---------- voice ----------
