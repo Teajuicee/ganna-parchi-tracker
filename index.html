@@ -152,6 +152,13 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10
             <button class="acc" id="photoBtn" type="button">Photo of parchi</button>
             <button class="ghost" id="voiceBtn" type="button" hidden>Speak details</button>
             <input type="file" id="photo" accept="image/*" hidden>
+            <button class="ghost" id="pasteBtn" type="button" style="flex-basis:100%">Paste text from Google Lens / Live Text</button>
+          </div>
+          <div id="pasteBox" hidden style="margin-bottom:12px">
+            <label class="note" style="display:grid;gap:4px;margin:0">Paste the parchi text here
+              <textarea id="pasteTxt" rows="5" style="font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%"></textarea></label>
+            <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="pasteGo" style="flex:1">Fill form</button><button type="button" class="ghost" id="pasteClip">Paste</button></div>
+            <p class="note"><b>Android:</b> open the parchi photo in Google Photos → Lens → Text → Select all → Copy.<br><b>iPhone:</b> open the photo → tap the text-scan icon (bottom right) → Copy All.</p>
           </div>
           <div class="prev" id="prev" hidden><img id="prevImg" alt="Parchi photo — tap to enlarge"><p class="note" style="margin:0">Tap the photo to enlarge it and type anything the reader missed.</p></div>
           <form class="form" id="form">
@@ -230,7 +237,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10
     <div class="msg" id="bmsg" role="status"></div>
   </div>
 </section>
-<footer class="band"><div class="wrap note">Ganna Hisab works offline once opened. Add it to the home screen so the phone keeps its data.</div></footer>
+<footer class="band"><div class="wrap note">Ganna Hisab v3 · works offline once opened. Add it to the home screen so the phone keeps its data.</div></footer>
 
 <dialog id="dlg"><p id="dlgText"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="dlgNo">Cancel</button><button class="acc" id="dlgYes">Yes</button></div></dialog>
 
@@ -364,11 +371,13 @@ function fuzzyMon(s){let best=-1,bd=9;const x=s.replace(/H/g,"N");for(let i=0;i<
 function parseSlip(t){const r={},L=t.split(/\n/),line=re=>L.find(l=>re.test(l))||"";
   let l=line(/purch\w*\s*n/i),m=l.match(/[:;]\s*([0-9OoIl|SB ]{6,12})/)||l.match(/([0-9OoIlSB]{7,10})/);
   if(m){const n=fixD(m[1]).replace(/\D/g,"");if(n.length>=6)r.no=n}
-  if(!r.no){m=t.match(/\b(\d{8})\b/);if(m)r.no=m[1]}
+  if(!r.no){m=t.match(/(?<!\d)(\d{8})(?!\d)/);if(m)r.no=m[1]}
   for(const re of [/gross\s*d/i,/d[ae]te/i]){l=line(re);m=l.match(/([0-9OoIl]{1,2})\s*[-–—.\/ ]\s*([A-Za-z]{3})\s*[-–—.\/ ]\s*([0-9OoIlSB]{2,4})/);
     if(m){const mi=fuzzyMon(m[2]);let y=fixD(m[3]);if(!/^20\d\d$/.test(y))y=String(new Date().getFullYear());if(mi>=0){r.date=`${y}-${String(mi+1).padStart(2,"0")}-${fixD(m[1]).padStart(2,"0")}`;break}}}
-  l=line(/n[a4]me/i);r.member=matchMember(l.split(/n[a4]me/i)[1]||l);
+  if(!r.date){m=t.match(/(\d{1,2})\s*-\s*([A-Za-z]{3})\s*-\s*(20\d\d)/);if(m){const mi=fuzzyMon(m[2]);if(mi>=0)r.date=`${m[3]}-${String(mi+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`}}
+  l=line(/n[a4]me/i);r.member=matchMember(l.split(/n[a4]me/i)[1]||l)||matchMember(t.split(/father/i)[0]);
   l=line(/net\s*w/i)||line(/^\W*net/i);m=l.match(/(\d{1,3})\s*[.,:\- ]\s*(\d{2})/);if(m){const w=parseFloat(m[1]+"."+m[2]);if(w>0&&w<200)r.wt=w}
+  if(!r.wt){const i=t.search(/net\s*w/i);if(i>=0){m=t.slice(i).match(/(\d{1,3})\s*[.,]\s*(\d{2})/);if(m)r.wt=parseFloat(m[1]+"."+m[2])}}
   return r}
 function loadOCR(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
 // Clean the photo: green channel (thermal ink is purple), remove shadows by dividing by a blurred copy, stretch contrast, enlarge.
@@ -401,6 +410,13 @@ $("photo").addEventListener("change",async e=>{const f=e.target.files[0];e.targe
     say(miss.length===4?"Couldn't read this photo — please type the details (see the photo above).":miss.length?`Read ${[r.no&&"parchi no.",r.member&&"name",r.date&&"date",r.wt&&"net wt"].filter(Boolean).join(", ")}. Please fill: ${miss.join(", ")} — and check the rest.`:`Read: ${r.no} · ${r.member} · ${r.wt} qtl · ${fmtD(r.date)}. Check against the photo, then Save.`,miss.length>0)}
   catch(x){say("Couldn't read the photo (needs internet the first time). Please type it in.",1)}});
 
+$("pasteBtn").addEventListener("click",()=>{$("pasteBox").hidden=!$("pasteBox").hidden;if(!$("pasteBox").hidden)$("pasteTxt").focus()});
+$("pasteClip").addEventListener("click",async()=>{try{$("pasteTxt").value=await navigator.clipboard.readText();$("pasteGo").click()}catch(x){say("Long-press the box and choose Paste.",1)}});
+$("pasteGo").addEventListener("click",()=>{const t=$("pasteTxt").value;if(!t.trim()){say("Paste the parchi text first.",1);return}
+  const r=parseSlip(t);fill(r);if(!r.no)$("fNo").value="";if(!r.wt)$("fWt").value="";
+  const miss=[!r.date&&"date",!r.no&&"parchi no.",!r.member&&"name",!r.wt&&"net wt"].filter(Boolean);
+  say(miss.length?`Please fill: ${miss.join(", ")} — and check the rest.`:`Read: ${r.no} · ${r.member} · ${r.wt} qtl · ${fmtD(r.date)}. Check, then Save.`,miss.length>0);
+  if(!miss.length){$("pasteTxt").value="";$("pasteBox").hidden=true}});
 // ---------- voice ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
 if(SR){$("voiceBtn").hidden=false}
