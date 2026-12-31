@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ganna Hisab</title>
+<meta name="theme-color" content="#1f5a32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ganna Hisab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;
+--bg:#f7f5ec;--card:#fff;--ink:#14221a;--mute:#5b6b5f;--line:#e2e0d2;--cane:#1f5a32;--caneink:#f4f1df;--leaf:#2f7d47;
+--gold:#f2c94c;--acc:#c4541a;--pend:#b5651d;--ok:#22753f;--field:#fbfaf4}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a12;--card:#16241a;--ink:#e9efe6;--mute:#9bb0a0;--line:#24382a;--cane:#1d4d2c;--leaf:#6cc58a;--gold:#e3b93a;--acc:#f08a4b;--pend:#f0a35e;--ok:#6cc58a;--field:#0f1a12}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{line-height:1.05;margin:0;letter-spacing:-.01em}
+.hero{background:var(--cane);color:var(--caneink);padding-top:calc(env(safe-area-inset-top,0px) + 22px);position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-10px;bottom:0;height:100%;width:auto;opacity:.9;pointer-events:none}
+.hero .wrap{position:relative}
+h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+.sub{opacity:.85;margin:6px 0 16px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:880px}
+.kpi{background:rgba(0,0,0,.22);border-radius:14px;padding:12px 14px}
+.kpi small,.lkpi small{display:block;opacity:.85;font-size:13px}
+.big{font-size:clamp(22px,4vw,32px);font-weight:800;font-variant-numeric:tabular-nums}
+.kpi.gold{background:var(--gold);color:#2a2106}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;font-size:14px}
+.hrow label{display:flex;gap:8px;align-items:center}
+.hrow input{width:auto;background:rgba(255,255,255,.12);color:inherit;border-color:rgba(255,255,255,.35)}
+input,select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%;min-height:44px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--leaf);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.acc{background:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.nav .in{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px)}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left;padding:10px 14px;line-height:1.25;font-weight:400}
+.tab b{display:block;font-size:17px}.tab span{font-size:13px;color:var(--mute)}
+.tab[aria-pressed=true]{background:var(--cane);color:var(--caneink);border-color:var(--cane)}
+.tab[aria-pressed=true] span{color:var(--caneink);opacity:.85}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:23px;font-weight:800;margin-bottom:10px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.full{grid-column:1/-1}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.quick button{flex:1 1 130px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.err{color:var(--acc)}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--field)}
+td.n,th.n{text-align:right}
+td.run{color:var(--leaf);font-weight:700}
+tr.dayStart td{border-top:2px solid var(--line)}
+td select{min-height:36px;padding:4px 8px;width:auto;font-size:14px;font-weight:700}
+td select.credited{color:var(--ok)}td select.pending{color:var(--pend)}
+.rowbtn{background:none;color:var(--mute);padding:6px 8px;min-height:36px;border:1px solid var(--line);font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.recon{display:grid;gap:10px}
+.line2{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.line2 b{font-size:18px}
+.diff{padding:10px 12px;border-radius:10px;background:var(--field);font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bar h2{margin:0}
+.sec{border-top:1px solid var(--line)}
+.lkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.lkpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lkpi small{color:var(--mute);opacity:1}
+.lkpi.due{background:var(--gold);color:#2a2106;border-color:var(--gold)}.lkpi.due small{color:#4a3c0a}
+.workers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.worker{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;color:var(--ink);font-weight:400;line-height:1.35}
+.worker[aria-pressed=true]{border:2px solid var(--leaf)}
+.worker b{font-size:18px;display:block}.worker span{display:block;font-size:13px;color:var(--mute)}
+.worker .amt{font-size:24px;font-weight:800;color:var(--ink)}
+.lhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.lhead label{display:flex;gap:8px;align-items:center;font-size:14px}
+.backup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.safe{padding:12px 14px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-size:14px;margin-top:12px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:18px;max-width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lkpis,.workers,.backup{grid-template-columns:minmax(0,1fr)}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td.n{text-align:start}.stack td:empty{display:none}.hero svg{opacity:.35}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <svg viewBox="0 0 220 300" aria-hidden="true">
+    <defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#c9b45a"/><stop offset="1" stop-color="#8a7a2e"/></linearGradient></defs>
+    <path d="M60 300 C58 200 62 120 70 20" stroke="url(#st)" stroke-width="12" fill="none"/>
+    <path d="M110 300 C112 210 108 130 118 40" stroke="url(#st)" stroke-width="14" fill="none"/>
+    <path d="M160 300 C158 220 165 150 170 70" stroke="url(#st)" stroke-width="11" fill="none"/>
+    <g stroke="#6b5f22" stroke-width="2"><path d="M54 250h12M54 190h13M58 130h13M62 75h12M103 255h15M102 195h15M104 135h15M108 80h15M153 255h12M153 200h13M157 145h13"/></g>
+    <g fill="#3f8f55"><path d="M70 22 C40 30 20 60 8 90 C35 62 52 48 70 40Z"/><path d="M70 30 C95 25 115 40 128 62 C104 50 88 44 70 42Z"/><path d="M118 42 C95 55 82 85 78 115 C95 85 106 70 120 60Z"/><path d="M118 44 C145 40 170 60 186 92 C160 72 140 64 120 60Z"/><path d="M170 72 C150 90 142 115 140 140 C152 115 162 102 172 92Z"/><path d="M170 74 C195 72 210 90 218 115 C200 100 186 94 172 90Z"/></g>
+  </svg>
+  <div class="wrap">
+    <h1>Ganna Hisab</h1>
+    <p class="sub">Anamika Sugar Mill · Saidpur centre · season 2026–27 · saved on this phone</p>
+    <div class="kpis">
+      <div class="kpi"><small>Parchis</small><span class="big" id="kCount">0</span></div>
+      <div class="kpi"><small>Net weight (qtl)</small><span class="big" id="kWt">0</span></div>
+      <div class="kpi gold"><small>Amount due</small><span class="big" id="kAmt">₹0</span></div>
+      <div class="kpi"><small>Pending payment</small><span class="big" id="kPend">₹0</span></div>
+    </div>
+    <div class="hrow">
+      <label>Rate ₹/qtl <input id="rate" type="number" step="0.01" inputmode="decimal" style="width:100px"></label>
+      <label>Till date <input id="upto" type="date"></label>
+      <button class="ghost" id="clrUpto" style="color:inherit;border-color:rgba(255,255,255,.35)">All dates</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav"><div class="in"><a href="#parchi">Parchis</a><a href="#labour">Labour</a><a href="#backup">Backup</a></div></nav>
+
+<main class="band" id="parchi">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="group" aria-label="Members"></div>
+    <div class="grid">
+      <section>
+        <div class="bar"><h2 id="listTitle">All parchis</h2><button class="ghost" id="markAll">Mark shown as credited</button></div>
+        <div class="tw"><table class="stack">
+          <thead><tr><th>Date</th><th>Parchi no.</th><th>Name</th><th class="n">Net wt (qtl)</th><th class="n">Total wt</th><th class="n">Amount</th><th class="n">Total amount</th><th>Payment</th><th>Given to</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+        <p class="note">Sorted by date, then parchi number. "Total wt" and "Total amount" add up row by row for the member (or everyone) shown. Amount = Net wt × rate.</p>
+      </section>
+      <aside class="side">
+        <div class="card">
+          <h2 id="formTitle">Add parchi</h2>
+          <div class="quick">
+            <button class="acc" id="photoBtn" type="button">Photo of parchi</button>
+            <button class="ghost" id="voiceBtn" type="button" hidden>Speak details</button>
+            <input type="file" id="photo" accept="image/*" hidden>
+          </div>
+          <form class="form" id="form">
+            <label>Date<input id="fDate" type="date" required></label>
+            <label>Parchi no.<input id="fNo" inputmode="numeric" required placeholder="14900192"></label>
+            <label>Name<select id="fMem"></select></label>
+            <label>Net wt (qtl)<input id="fWt" type="number" step="0.01" inputmode="decimal" required placeholder="20.94"></label>
+            <label>Payment<select id="fSt"><option value="pending">Pending</option><option value="credited">Credited</option></select></label>
+            <label>Given to (optional)<input id="fGiven" placeholder="e.g. Ramesh"></label>
+            <div class="full" style="display:flex;gap:8px"><button type="submit" style="flex:1" id="saveBtn">Save parchi</button><button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button></div>
+          </form>
+          <div class="msg" id="msg" role="status"></div>
+          <p class="note">Photo reading happens on the phone itself; the first time it downloads its reader (needs internet once). Always check the filled form before saving.</p>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h2>Bank check</h2>
+          <div class="recon">
+            <div class="line2"><span>Credited parchis <span id="rScope"></span></span><b id="rCred">₹0</b></div>
+            <label class="note" style="margin:0">Amount actually received in bank
+              <input id="bank" type="number" inputmode="decimal" placeholder="e.g. 28000"></label>
+            <div class="diff" id="rDiff">Enter the bank amount to compare.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<section class="band sec" id="labour">
+  <div class="wrap">
+    <div class="lhead"><h2 style="margin:0">Labour hisab</h2>
+      <label>Labour rate ₹/qtl <input id="lrate" type="number" step="0.01" inputmode="decimal" style="width:100px"></label></div>
+    <p class="note" id="lScope"></p>
+    <div class="lkpis">
+      <div class="lkpi"><small>Work done</small><span class="big" id="lWork">₹0</span><small id="lWorkSub"></small></div>
+      <div class="lkpi"><small>Paid to labour</small><span class="big" id="lPaid">₹0</span></div>
+      <div class="lkpi due"><small id="lBalLbl">Still to pay</small><span class="big" id="lBal">₹0</span></div>
+    </div>
+    <div class="workers" id="workers"></div>
+    <div class="grid" style="margin-top:0">
+      <section>
+        <div class="bar"><h2 id="lpTitle">Payments to labour</h2></div>
+        <div class="tw"><table class="stack">
+          <thead><tr><th>Date</th><th>Labourer</th><th class="n">Paid</th><th class="n">Total paid</th><th>Note</th><th></th></tr></thead>
+          <tbody id="lbody"></tbody>
+        </table></div>
+      </section>
+      <aside class="side" style="order:0">
+        <div class="card">
+          <h2>Add payment</h2>
+          <form class="form" id="lform">
+            <label>Date<input id="lDate" type="date" required></label>
+            <label>Labourer<select id="lName"></select></label>
+            <label class="full">Amount ₹<input id="lAmt" type="number" inputmode="numeric" step="1" required placeholder="10000"></label>
+            <label class="full">Note (optional)<input id="lNote" placeholder="e.g. cash, advance"></label>
+            <div class="full"><button type="submit" style="width:100%">Save payment</button></div>
+          </form>
+          <div class="msg" id="lmsg" role="status"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="backup">
+  <div class="wrap">
+    <h2>Backup</h2>
+    <p class="note" style="margin-top:0">All data is kept only on this phone. Save a backup every few days and send it to yourself on WhatsApp — it also moves your data to another phone.</p>
+    <div class="backup" style="margin-top:12px">
+      <button id="bkSave">Save backup file</button>
+      <button class="ghost" id="bkCsv">Export to Excel (CSV)</button>
+      <button class="ghost" id="bkLoad">Restore from backup</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="safe" id="safeLine">Last backup: never.</div>
+    <div class="msg" id="bmsg" role="status"></div>
+  </div>
+</section>
+<footer class="band"><div class="wrap note">Ganna Hisab works offline once opened. Add it to the home screen so the phone keeps its data.</div></footer>
+
+<dialog id="dlg"><p id="dlgText"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" id="dlgNo">Cancel</button><button class="acc" id="dlgYes">Yes</button></div></dialog>
+
+<script>
+{
+const MEMBERS=["Jaya","Suresh","Gaurav","Vikas"];
+const HI={"जया":"Jaya","सुरेश":"Suresh","गौरव":"Gaurav","विकास":"Vikas"};
+const WORKERS=["Balram","Sitaram","Vijay"];
+const KEY="ganna_hisab_v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const qtl=n=>(+n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtD=s=>{const[y,m,d]=(s||"").split("-");return y?`${d}-${MON[+m-1]}-${y}`:""};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+// ---------- storage ----------
+let S={parchis:[],pays:[],rate:438,lrate:46,lastBackup:0};
+function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);S={...S,...o}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){alertSave();return false}}
+function alertSave(){say("Couldn't save on this phone — storage may be full or blocked (private mode?).",1)}
+load();
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+
+let view="All",upto="",editId=null,wview="All";
+$("fMem").innerHTML=MEMBERS.map(m=>`<option>${m}</option>`).join("");
+$("lName").innerHTML=WORKERS.map(m=>`<option>${m}</option>`).join("");
+$("fDate").value=today();$("lDate").value=today();
+$("rate").value=S.rate;$("lrate").value=S.lrate;
+
+function sorted(list){return list.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:String(a.no).localeCompare(String(b.no),undefined,{numeric:true}))}
+function inScope(r){return !upto||r.date<=upto}
+function stats(list){let c=0,w=0,cr=0;for(const r of list){c++;w+=+r.wt||0;if(r.status==="credited")cr+=(+r.wt||0)*S.rate}return{c,w,a:w*S.rate,cr,p:w*S.rate-cr}}
+
+function render(){
+  const scoped=S.parchis.filter(inScope);
+  $("tabs").innerHTML=["All",...MEMBERS].map(m=>{const s=stats(m==="All"?scoped:scoped.filter(r=>r.member===m));
+    return `<button class="tab" data-m="${m}" aria-pressed="${view===m}"><b>${m==="All"?"All members":m}</b><span>${s.c} parchi · ${qtl(s.w)} qtl · ${inr(s.a)}</span></button>`}).join("");
+  const list=sorted(scoped.filter(r=>view==="All"||r.member===view));
+  const s=stats(list);
+  $("kCount").textContent=s.c;$("kWt").textContent=qtl(s.w);$("kAmt").textContent=inr(s.a);$("kPend").textContent=inr(s.p);
+  $("listTitle").textContent=(view==="All"?"All parchis":view+"'s parchis")+(upto?" till "+fmtD(upto):"");
+  $("rScope").textContent=(view==="All"?"":"· "+view)+(upto?" till "+fmtD(upto):"");
+  $("rCred").textContent=inr(s.cr);recon(s);
+  if(!list.length){$("tbody").innerHTML=`<tr><td colspan="10" class="empty" data-l="">No parchis yet${view!=="All"?" for "+esc(view):""}. Add one with a photo, voice or the form.</td></tr>`}
+  else{let rw=0,ra=0,prev="";
+  $("tbody").innerHTML=list.map(r=>{const w=+r.wt||0,a=w*S.rate;rw+=w;ra+=a;const ds=r.date!==prev&&prev?"dayStart":"";prev=r.date;
+    return `<tr class="${ds}" data-id="${esc(r.id)}"><td>${esc(fmtD(r.date))}</td><td>${esc(r.no)}</td><td>${esc(r.member)}</td><td class="n">${qtl(w)}</td><td class="n run">${qtl(rw)}</td><td class="n">${inr(a)}</td><td class="n run">${inr(ra)}</td>
+    <td><select class="st ${r.status==="credited"?"credited":"pending"}" aria-label="Payment status"><option value="pending"${r.status!=="credited"?" selected":""}>Pending</option><option value="credited"${r.status==="credited"?" selected":""}>Credited</option></select></td>
+    <td>${esc(r.given||"")}</td><td><button class="rowbtn ed">Edit</button> <button class="rowbtn del">Delete</button></td></tr>`}).join("")}
+  renderLab();renderSafe();
+}
+function recon(s){const v=parseFloat($("bank").value),el=$("rDiff");
+  if(isNaN(v)){el.textContent="Enter the bank amount to compare.";el.style.color="";return}
+  const d=v-s.cr;
+  el.textContent=Math.abs(d)<1?"Matches the credited parchis.":d>0?`${inr(d)} extra received — likely someone else's parchi.`:`${inr(-d)} short of the credited parchis.`;
+  el.style.color=Math.abs(d)<1?"var(--ok)":"var(--acc)"}
+
+function renderLab(){
+  const wt=S.parchis.filter(inScope).reduce((a,r)=>a+(+r.wt||0),0),work=wt*S.lrate;
+  const lp=S.pays.filter(p=>!upto||p.date<=upto);
+  const paid=lp.reduce((a,p)=>a+(+p.amount||0),0),bal=work-paid;
+  $("lWork").textContent=inr(work);$("lWorkSub").textContent=`${qtl(wt)} qtl × ₹${S.lrate}`;
+  $("lPaid").textContent=inr(paid);$("lBal").textContent=inr(Math.abs(bal));$("lBalLbl").textContent=bal<0?"Paid extra (advance)":"Still to pay";
+  $("lScope").textContent=`Work = net weight of all parchis${upto?" till "+fmtD(upto):""} × labour rate. Each labourer's share assumes the work is split equally.`;
+  const share=work/WORKERS.length;
+  $("workers").innerHTML=WORKERS.map(n=>{const pd=lp.filter(p=>p.name===n).reduce((a,p)=>a+(+p.amount||0),0),b=share-pd;
+    return `<button class="worker" data-w="${n}" aria-pressed="${wview===n}"><b>${n}</b><span>Paid</span><span class="amt">${inr(pd)}</span><span>Share ${inr(share)} · ${b<0?"extra "+inr(-b):"due "+inr(b)}</span></button>`}).join("");
+  const list=lp.filter(p=>wview==="All"||p.name===wview).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.added||0)-(b.added||0));
+  $("lpTitle").textContent=wview==="All"?"Payments to labour":"Payments to "+wview+" (tap again for all)";
+  if(!list.length){$("lbody").innerHTML=`<tr><td colspan="6" class="empty" data-l="">No payments yet${wview!=="All"?" to "+esc(wview):""}.</td></tr>`;return}
+  let run=0;$("lbody").innerHTML=list.map(p=>{run+=+p.amount||0;return `<tr data-id="${esc(p.id)}"><td>${esc(fmtD(p.date))}</td><td>${esc(p.name)}</td><td class="n">${inr(+p.amount||0)}</td><td class="n run">${inr(run)}</td><td>${esc(p.note||"")}</td><td><button class="rowbtn ldel">Delete</button></td></tr>`}).join("");
+}
+function renderSafe(){const el=$("safeLine");const n=S.parchis.length+S.pays.length;
+  if(!S.lastBackup){el.textContent=n?`Last backup: never — ${n} entries are only on this phone. Save a backup now.`:"Last backup: never.";el.style.color=n?"var(--acc)":"";return}
+  const days=Math.floor((Date.now()-S.lastBackup)/864e5);
+  el.textContent=`Last backup: ${new Date(S.lastBackup).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}${days>=3?` (${days} days ago — save a new one)`:""}.`;
+  el.style.color=days>=3?"var(--acc)":""}
+
+function say(t,err){$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")}
+function lsay(t,err){$("lmsg").textContent=t;$("lmsg").className="msg"+(err?" err":"")}
+function bsay(t,err){$("bmsg").textContent=t;$("bmsg").className="msg"+(err?" err":"")}
+function ask(text){return new Promise(res=>{const d=$("dlg");$("dlgText").textContent=text;
+  if(!d.showModal){res(confirm(text));return}
+  d.showModal();const done=v=>{d.close();$("dlgYes").onclick=$("dlgNo").onclick=null;res(v)};$("dlgYes").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false)})}
+
+// ---------- events ----------
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;view=b.dataset.m;render()});
+$("upto").addEventListener("change",e=>{upto=e.target.value;render()});
+$("clrUpto").addEventListener("click",()=>{upto="";$("upto").value="";render()});
+$("bank").addEventListener("input",render);
+$("rate").addEventListener("change",e=>{const v=parseFloat(e.target.value);if(v>0){S.rate=v;save();render()}});
+$("lrate").addEventListener("change",e=>{const v=parseFloat(e.target.value);if(v>0){S.lrate=v;save();render()}});
+
+$("tbody").addEventListener("change",e=>{if(!e.target.classList.contains("st"))return;const r=S.parchis.find(x=>x.id===e.target.closest("tr").dataset.id);if(r){r.status=e.target.value;save();render()}});
+$("tbody").addEventListener("click",async e=>{const tr=e.target.closest("tr");if(!tr)return;const r=S.parchis.find(x=>x.id===tr.dataset.id);if(!r)return;
+  if(e.target.classList.contains("del")&&await ask(`Delete parchi ${r.no} (${r.member}, ${qtl(r.wt)} qtl)?`)){S.parchis=S.parchis.filter(x=>x.id!==r.id);save();render()}
+  if(e.target.classList.contains("ed")){editId=r.id;fill(r);$("formTitle").textContent="Edit parchi "+r.no;$("saveBtn").textContent="Update parchi";$("cancelEdit").hidden=false;$("form").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("markAll").addEventListener("click",async()=>{const list=S.parchis.filter(inScope).filter(r=>(view==="All"||r.member===view)&&r.status!=="credited");
+  if(!list.length){say("Everything shown is already credited.");return}
+  if(!await ask(`Mark ${list.length} parchi${list.length>1?"s":""}${upto?" till "+fmtD(upto):""} as credited?`))return;
+  list.forEach(r=>r.status="credited");save();render()});
+
+function fill(r){if(r.date)$("fDate").value=r.date;if(r.no)$("fNo").value=r.no;if(r.member&&MEMBERS.includes(r.member))$("fMem").value=r.member;if(r.wt!=null&&r.wt!=="")$("fWt").value=r.wt;if(r.status)$("fSt").value=r.status;if(r.given!=null)$("fGiven").value=r.given}
+function resetForm(){editId=null;$("form").reset();$("fDate").value=today();$("formTitle").textContent="Add parchi";$("saveBtn").textContent="Save parchi";$("cancelEdit").hidden=true}
+$("cancelEdit").addEventListener("click",()=>{resetForm();say("")});
+$("form").addEventListener("submit",async e=>{e.preventDefault();
+  const d={date:$("fDate").value,no:$("fNo").value.replace(/\D/g,""),member:$("fMem").value,wt:Math.round(parseFloat($("fWt").value)*100)/100,status:$("fSt").value,given:$("fGiven").value.trim()};
+  if(!d.no||!(d.wt>0)||!d.date){say("Fill date, parchi no. and net weight.",1);return}
+  const dup=S.parchis.find(r=>r.no===d.no&&r.id!==editId);if(dup&&!await ask(`Parchi ${d.no} is already saved (${dup.member}, ${fmtD(dup.date)}). Save again anyway?`))return;
+  if(editId){Object.assign(S.parchis.find(r=>r.id===editId),d)}else S.parchis.push({id:uid(),...d,added:Date.now()});
+  if(save()){say(`Saved parchi ${d.no} · ${d.member} · ${qtl(d.wt)} qtl · ${inr(d.wt*S.rate)}`);resetForm()}render()});
+
+$("workers").addEventListener("click",e=>{const b=e.target.closest(".worker");if(!b)return;wview=wview===b.dataset.w?"All":b.dataset.w;renderLab()});
+$("lbody").addEventListener("click",async e=>{if(!e.target.classList.contains("ldel"))return;const p=S.pays.find(x=>x.id===e.target.closest("tr").dataset.id);if(!p)return;
+  if(await ask(`Delete payment of ${inr(p.amount)} to ${p.name} on ${fmtD(p.date)}?`)){S.pays=S.pays.filter(x=>x.id!==p.id);save();render()}});
+$("lform").addEventListener("submit",e=>{e.preventDefault();
+  const d={date:$("lDate").value,name:$("lName").value,amount:Math.round(parseFloat($("lAmt").value)),note:$("lNote").value.trim()};
+  if(!d.date||!(d.amount>0)){lsay("Fill date and amount.",1);return}
+  S.pays.push({id:uid(),...d,added:Date.now()});if(save()){lsay(`Saved ${inr(d.amount)} to ${d.name}.`);$("lAmt").value="";$("lNote").value=""}render()});
+
+// ---------- photo reading (on-device OCR) ----------
+function matchMember(t){t=String(t||"");for(const k in HI)if(t.includes(k))return HI[k];const l=t.toLowerCase();return MEMBERS.find(m=>l.includes(m.toLowerCase()))||""}
+function loadOCR(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+function parseSlip(t){const r={};const T=t.replace(/[|]/g,"1");
+  let m=T.match(/Purch\w*\s*N[o0]\W*([\d\s]{6,12})/i)||T.match(/\b(\d{8})\b/);if(m)r.no=m[1].replace(/\s/g,"");
+  m=T.match(/Gross\s*D\w*\W*(\d{1,2})\s*[-\/.]\s*([A-Za-z]{3})\s*[-\/.]\s*(\d{4})/i)||T.match(/(\d{1,2})\s*-\s*([A-Za-z]{3})\s*-\s*(\d{4})/);
+  if(m){const mi=MON.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(mi>=0)r.date=`${m[3]}-${String(mi+1).padStart(2,"0")}-${String(m[1]).padStart(2,"0")}`}
+  m=T.match(/Name\W*([A-Za-z ]{3,30})/i);r.member=matchMember(m?m[1]:T);
+  m=T.match(/Net\s*W\w*\W*(\d{1,3}\s*[.,]\s*\d{1,2})/i);if(m)r.wt=parseFloat(m[1].replace(/\s/g,"").replace(",","."));
+  return r}
+$("photoBtn").addEventListener("click",()=>$("photo").click());
+$("photo").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{say("Loading photo reader…");await loadOCR();say("Reading parchi… 0%");
+    const {data}=await Tesseract.recognize(f,"eng",{logger:m=>{if(m.status==="recognizing text")say("Reading parchi… "+Math.round(m.progress*100)+"%")}});
+    const r=parseSlip(data.text||"");fill(r);
+    const miss=[!r.date&&"date",!r.no&&"parchi no.",!r.member&&"name",!r.wt&&"net wt"].filter(Boolean);
+    say(miss.length?`Filled what I could read. Please check and fill: ${miss.join(", ")}.`:`Filled: ${r.no} · ${r.member} · ${r.wt} qtl. Check and press Save.`,miss.length>0)}
+  catch(x){say("Couldn't read the photo (needs internet the first time). Please type it in.",1)}});
+
+// ---------- voice ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+if(SR){$("voiceBtn").hidden=false}
+function parseVoice(t){const dev="०१२३४५६७८९";t=t.replace(/[०-९]/g,c=>dev.indexOf(c));const r={member:matchMember(t)};
+  let w=t.match(/(\d{1,3}[.,]\d{1,2})/);if(w){r.wt=parseFloat(w[1].replace(",","."));t=t.replace(w[1]," ")}
+  const digits=(t.match(/\d[\d\s]*\d/g)||[]).map(s=>s.replace(/\s/g,"")).sort((a,b)=>b.length-a.length)[0];if(digits&&digits.length>=6)r.no=digits;
+  if(/आज|today/i.test(t))r.date=today();return r}
+$("voiceBtn").addEventListener("click",()=>{if(listening){rec&&rec.stop();return}
+  rec=new SR();rec.lang="hi-IN";rec.interimResults=true;rec.continuous=false;let final="";
+  rec.onstart=()=>{listening=true;$("voiceBtn").textContent="Stop";say("Listening… say name, parchi number and weight")};
+  rec.onresult=ev=>{let t="";for(const x of ev.results)t+=x[0].transcript+" ";final=t;say("Heard: "+t)};
+  rec.onerror=ev=>{say(ev.error==="not-allowed"?"Microphone not allowed — use the keyboard mic instead.":"Didn't catch that — try again.",1)};
+  rec.onend=()=>{listening=false;$("voiceBtn").textContent="Speak details";if(final.trim()){const r=parseVoice(final);fill(r);say(`Heard: "${final.trim()}". Check the form and press Save.`)}};
+  try{rec.start()}catch(x){say("Voice isn't available — use the keyboard mic.",1)}});
+
+// ---------- backup ----------
+function stamp(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
+async function deliver(name,text,type){const blob=new Blob([text],{type});const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e.name==="AbortError")return false}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
+$("bkSave").addEventListener("click",async()=>{const ok=await deliver(`ganna-backup-${stamp()}.json`,JSON.stringify({app:"ganna-hisab",v:1,savedAt:new Date().toISOString(),data:{parchis:S.parchis,pays:S.pays,rate:S.rate,lrate:S.lrate}},null,1),"application/json");
+  if(ok){S.lastBackup=Date.now();save();render();bsay("Backup saved. Keep it safe, e.g. send it to yourself on WhatsApp.")}});
+$("bkCsv").addEventListener("click",()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  let rw=0,ra=0;const lines=[["Date","Parchi no","Name","Net wt (qtl)","Total wt","Rate","Amount","Total amount","Payment","Given to"].map(q).join(",")];
+  for(const r of sorted(S.parchis)){const w=+r.wt||0,a=w*S.rate;rw+=w;ra+=a;lines.push([fmtD(r.date),r.no,r.member,w.toFixed(2),rw.toFixed(2),S.rate,a.toFixed(2),ra.toFixed(2),r.status,r.given].map(q).join(","))}
+  lines.push("");lines.push(["Labour payments"].map(q).join(","));lines.push(["Date","Labourer","Amount","Note"].map(q).join(","));
+  for(const p of S.pays.slice().sort((a,b)=>a.date<b.date?-1:1))lines.push([fmtD(p.date),p.name,p.amount,p.note].map(q).join(","));
+  deliver(`ganna-hisab-${stamp()}.csv`,"\ufeff"+lines.join("\n"),"text/csv");bsay("Excel file created.")});
+$("bkLoad").addEventListener("click",()=>$("bkFile").click());
+$("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=JSON.parse(await f.text());const d=o.data||o;if(!Array.isArray(d.parchis))throw 0;
+    const how=await ask(`This backup has ${d.parchis.length} parchis and ${(d.pays||[]).length} labour payments. Add them to what's on this phone? (Entries already here are kept; duplicates are skipped.)`);
+    if(!how)return;
+    const have=new Set(S.parchis.map(r=>r.id)),haveNo=new Set(S.parchis.map(r=>r.no+"|"+r.date));let a=0,b=0;
+    for(const r of d.parchis){if(!have.has(r.id)&&!haveNo.has(r.no+"|"+r.date)){S.parchis.push(r);a++}}
+    const hp=new Set(S.pays.map(p=>p.id));for(const p of d.pays||[]){if(!hp.has(p.id)){S.pays.push(p);b++}}
+    if(d.rate>0)S.rate=d.rate;if(d.lrate>0)S.lrate=d.lrate;$("rate").value=S.rate;$("lrate").value=S.lrate;
+    save();render();bsay(`Restored ${a} parchis and ${b} payments.`)}
+  catch(x){bsay("That file isn't a Ganna Hisab backup.",1)}});
+
+render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
